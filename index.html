@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corretor Fácil</title>
+    <!-- MANIFESTO EMBUTIDO 100% DIRETO (O CHROME É OBRIGADO A LER NA HORA!) -->
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Corretor%20F%C3%A1cil%22%2C%22short_name%22%3A%22CorretorF%C3%A1cil%22%2C%22start_url%22%3A%22.%2Findex.html%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%232563eb%22%2C%22theme_color%22%3A%22%232563eb%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22https%3A%2F%2Fcdn-icons-png.flaticon.com%2F512%2F3389%2F3389081.png%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%2C%7B%22src%22%3A%22https%3A%2F%2Fcdn-icons-png.flaticon.com%2F512%2F3389%2F3389081.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Bibliotecas Locais para Scanner e Excel -->
+    <script src="qrcode.min.js"></script>
+    <script src="html5-qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+    <header>
+        <h1>Corretor Fácil</h1>
+        <p style="font-size: 0.85rem; opacity: 0.9;">Correção Inteligente e Gestão Escolar</p>
+    </header>
+
+    <div class="container">
+
+        <!-- ETAPA 1: CONFIGURAÇÃO COMPLETA -->
+        <div class="card" id="passo-1">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2>1. Configuração da Prova & Turma</h2>
+                <button class="btn btn-secondary" style="width: auto; padding: 6px 12px; font-size: 0.8rem;" onclick="abrirModalMinhasProvas()">
+                    📂 Minhas Provas Salvas
+                </button>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                    <label>Nome da Escola:</label>
+                    <input type="text" id="escolaNome" placeholder="Ex: Colégio Estadual Santos Dumont">
+                </div>
+                <div class="form-group">
+                    <label>Nome do Professor(a):</label>
+                    <input type="text" id="profNome" placeholder="Ex: Prof. Roberto Silva">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                    <label>Disciplina / Matéria:</label>
+                    <input type="text" id="turmaNome" placeholder="Ex: Matemática">
+                </div>
+                <div class="form-group">
+                    <label>Série / Turma:</label>
+                    <input type="text" id="serieTurma" placeholder="Ex: 8º Ano A">
+                </div>
+            </div>
+
+            <!-- PAINEL DA LISTA DE ALUNOS -->
+            <div style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px; border-radius: 8px; margin-bottom: 15px;">
+                <label style="color: #1e293b; font-size: 0.9rem;">👥 Lista de Chamada da Turma:</label>
+                <div style="margin: 8px 0;">
+                    <label class="btn btn-secondary" style="display: inline-block; width: auto; font-size: 0.8rem; padding: 6px 12px; cursor: pointer;">
+                        📁 Importar Excel (.xlsx / .csv)
+                        <input type="file" id="inputPlanilhaExcel" accept=".xlsx, .xls, .csv" style="display: none;" onchange="importarPlanilhaExcel(event)">
+                    </label>
+                </div>
+                <textarea id="txtListaAlunos" rows="3" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.85rem;" placeholder="Cole os nomes dos alunos aqui (um por linha)..."></textarea>
+                <button class="btn btn-secondary" style="font-size: 0.8rem; padding: 6px; margin-top: 4px;" onclick="processarListaTexto()">
+                    Salvar Lista
+                </button>
+                <div id="statusAlunosCarregados" style="font-size: 0.8rem; font-weight: bold; color: #16a34a; margin-top: 4px;"></div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                    <label>Qtd Questões:</label>
+                    <input type="number" id="qtdQuestoes" value="5" min="1" max="50">
+                </div>
+                <div class="form-group">
+                    <label>Alternativas:</label>
+                    <select id="qtdAlternativas">
+                        <option value="4">4 (A, B, C, D)</option>
+                        <option value="5" selected>5 (A, B, C, D, E)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Economia Cartão:</label>
+                    <select id="modoEconomiaPapel">
+                        <option value="1">1 por Folha</option>
+                        <option value="2" selected>2 por Folha</option>
+                        <option value="4">4 por Folha</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="irParaPasso2()">Avançar para Preenchimento das Questões ➔</button>
+        </div>
+
+        <!-- ETAPA 2: CADASTRO COM IMAGEM -->
+        <div class="card" id="passo-2" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <button class="btn btn-secondary" style="width:auto; padding:6px 12px; font-size:0.85rem;" onclick="voltarParaPasso1()">
+                    ⬅️ Voltar
+                </button>
+                
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-secondary" style="width:auto; padding:6px 12px; font-size:0.85rem; background:#0284c7;" onclick="salvarProvaNoBancoLocal()">
+                        💾 Salvar Prova
+                    </button>
+                    <button class="btn btn-secondary" style="width:auto; padding:6px 12px; font-size:0.85rem; background:#ea4335;" onclick="sincronizarComGoogleDrive()">
+                        ☁️ Google Drive
+                    </button>
+                </div>
+            </div>
+
+            <h2>2. Cadastro de Questões e Imagens</h2>
+            <div id="lista-questoes"></div>
+            
+            <button class="btn btn-success" style="margin-top: 15px;" onclick="irParaPasso3()">
+                Gerar Versões de Prova e Gabaritos ➔
+            </button>
+        </div>
+
+        <!-- ETAPA 3: VISUALIZAR E IMPRIMIR -->
+        <div class="card" id="passo-3" style="display: none; max-width: 850px;">
+            <h2>3. Prévia Oficial da Prova</h2>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+                <button class="btn btn-secondary" style="width: auto; padding: 10px 18px;" onclick="voltarParaPasso2()">
+                    ⬅️ Voltar e Editar
+                </button>
+                <button class="btn btn-success" style="width: auto; padding: 10px 22px;" onclick="imprimirPDF()">
+                    🖨️ Imprimir / Salvar PDF
+                </button>
+            </div>
+            <div class="seletor-versoes" id="botoes-versoes"></div>
+            <div id="folha-preview-conteudo"></div>
+            <button class="btn" style="margin-top: 20px; background: #0f172a;" onclick="irParaPasso4()">
+                Ir para Correção com Câmera ➔
+            </button>
+        </div>
+
+        <!-- ETAPA 4: SCANNER + RELATÓRIOS -->
+        <div class="card" id="passo-4" style="display: none;">
+            <button class="btn btn-secondary" style="width:auto; padding:6px 12px; margin-bottom:12px; font-size:0.85rem;" onclick="voltarParaPasso3()">
+                ⬅️ Voltar para as Provas
+            </button>
+
+            <h2>4. Correção de Provas por Foto</h2>
+            <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 10px;">
+                Posicione o cartão de respostas dentro da área e clique em Corrigir para capturar a foto:
+            </p>
+
+            <!-- ÁREA DO VÍDEO DA CÂMERA AO VIVO -->
+            <div style="position: relative; width: 100%; max-width: 450px; margin: 0 auto; overflow: hidden; border-radius: 8px; background: #000;">
+                <div id="reader" style="width: 100%;"></div>
+                <!-- Mira de Enquadramento Verde -->
+                <div style="position: absolute; top: 8%; left: 8%; width: 84%; height: 84%; border: 2px dashed #10b981; pointer-events: none; border-radius: 6px;"></div>
+            </div>
+
+            <canvas id="omr-canvas" style="display: none;"></canvas>
+
+            <!-- BOTÕES DE CONTROLE DA CÂMERA -->
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button id="btnIniciarCamera" class="btn btn-secondary" style="flex: 1;" onclick="iniciarCamera()">
+                    🎥 Ligar Câmera
+                </button>
+                <button id="btnPararCamera" class="btn btn-secondary" style="flex: 1; display: none;" onclick="pararCamera()">
+                    ⏹️ Desligar Câmera
+                </button>
+            </div>
+
+            <!-- BOTÃO PRINCIPAL DE DISPARO DA FOTO -->
+            <button id="btnCapturarCorrigir" class="btn btn-success" style="margin-top: 10px; font-size: 1.2rem; padding: 15px; display: none;" onclick="capturarFotoECorrigir()">
+                📸 CORRIGIR PROVA
+            </button>
+
+            <!-- PAINEL DE RESULTADO DA FOTO -->
+            <div id="area-resultado-scan" style="display:none; margin-top: 20px; padding: 15px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px;">
+                <h3 id="txtResultadoScan" style="color:#16a34a; margin-bottom: 8px;"></h3>
+                <div id="detalhesAcertos" style="font-size: 0.95rem; font-family: monospace;"></div>
+            </div>
+            <h2 style="margin-top: 30px;">5. Desempenho da Turma</h2>
+            <div id="estatisticas-gerais" style="margin-bottom: 15px; font-weight: bold; color: #475569;">
+                Nenhuma prova corrigida ainda.
+            </div>
+            <div id="histograma"></div>
+
+            <h2 style="margin-top: 30px;">🔍 Raio-X Pedagógico (Erros por Questão)</h2>
+            <div id="container-raiox-questoes" style="background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;"></div>
+
+            <h2 style="margin-top: 30px;">📋 Diário de Notas & WhatsApp</h2>
+            <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+                <button class="btn btn-success" style="width: auto; padding: 8px 16px; font-size: 0.85rem;" onclick="exportarPlanilhaNotas()">
+                    📥 Baixar Planilha em Excel (.xlsx)
+                </button>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; background: white; border-radius: 6px; overflow: hidden;">
+                    <thead>
+                        <tr style="background: #2563eb; color: white; text-align: left;">
+                            <th style="padding: 8px;">Nº</th>
+                            <th style="padding: 8px;">Nome do Aluno</th>
+                            <th style="padding: 8px;">Versão</th>
+                            <th style="padding: 8px;">Nota</th>
+                            <th style="padding: 8px;">Situação</th>
+                            <th style="padding: 8px; text-align: center;">Notificar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-notas-corpo">
+                        <tr><td colspan="6" style="padding: 15px; text-align: center; color: #64748b;">Nenhuma prova corrigida ainda.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL DE PROVAS ARQUIVADAS -->
+    <div id="modalProvasSalvas" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:999; justify-content:center; align-items:center;">
+        <div style="background:white; padding:22px; border-radius:10px; max-width:550px; width:92%; box-shadow:0 10px 25px rgba(0,0,0,0.2);">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #e2e8f0; padding-bottom:10px;">
+                <h3 style="margin:0; color:#1e293b;">📂 Banco de Provas Arquivadas</h3>
+                <button onclick="fecharModalProvas()" style="background:none; border:none; font-size:1.2rem; cursor:pointer;">✖</button>
+            </div>
+            
+            <p style="font-size:0.85rem; color:#64748b; margin-top:8px;">
+                Selecione uma prova para aplicar em outra turma ou continuar editando:
+            </p>
+
+            <div id="lista-provas-salvas" style="max-height:280px; overflow-y:auto; margin:15px 0;"></div>
+
+            <div style="display:flex; justify-content:flex-end; border-top:1px solid #e2e8f0; padding-top:10px;">
+                <button class="btn btn-secondary" style="width:auto; padding:6px 16px; margin:0;" onclick="fecharModalProvas()">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="area-impressao"></div>
+
+    <script src="app.js"></script>
+    <!-- REGISTRO OFICIAL DO APLICATIVO PARA O ANDROID PERMITIR INSTALAÇÃO -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+                .then(() => console.log("✓ PWA Registrado com Sucesso!"))
+                .catch(err => console.log("Erro no PWA:", err));
+        }
+    </script>
+</body>
+</html>
